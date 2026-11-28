@@ -1,5 +1,6 @@
 package com.cshbk.cshmint.ledger.service;
 
+import com.cshbk.cshmint.common.enums.LedgerRole;
 import com.cshbk.cshmint.ledger.vo.in.LedgerListInVo;
 import com.cshbk.cshmint.ledger.vo.in.LedgerRegInVo;
 import com.cshbk.cshmint.ledger.vo.in.UserLedgerInVo;
@@ -60,4 +61,12 @@ public interface LedgerService {
    * @return
    */
   int updateLedgerAgree(UserLedgerInVo userLedgerInVo);
+
+  /**
+   * 가계부 권한 체크  조회
+   * @param ledgerSeq
+   * @param requiredRole
+   * @return
+   */
+  void checkLedgerExists(Long ledgerSeq, LedgerRole requiredRole);
 }

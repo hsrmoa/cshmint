@@ -26,5 +26,15 @@ public class CshMintBizException extends RuntimeException {
     this.code = errorCode.getCode();
     this.args = args;
   }
+  /**
+   * Exception > 에러 Exception 처리
+   * @param errorCode  에러코드 enums
+   */
+  public CshMintBizException(ErrorCode errorCode) {
+    this.status = errorCode.getStatus();
+    this.code = errorCode.getCode();
+    this.args = null;
+  }
+
 
 }

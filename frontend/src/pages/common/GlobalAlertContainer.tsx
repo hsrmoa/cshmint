@@ -10,7 +10,7 @@ import type {RootState} from "@/app/store.ts"; // 💡 기존에 만드신 Alert
  */
 export default function GlobalAlertContainer() {
   const dispatch = useDispatch();
-  const { isOpen, message, confirmText, type } = useSelector(
+  const { isOpen, alertOption } = useSelector(
     (state: RootState) => state.alert
   );
 
@@ -24,9 +24,9 @@ export default function GlobalAlertContainer() {
   return (
     <AlertModal
       isOpen={isOpen}
-      confirmText={confirmText}
-      message={message}
-      type={type}
+      confirmText={alertOption?.confirmText}
+      message={alertOption?.message ?? ""}
+      type={alertOption?.type}
       onConfirm={handleClose}
     />
   );

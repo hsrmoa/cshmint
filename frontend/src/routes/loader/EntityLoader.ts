@@ -20,16 +20,25 @@ export const entityLoader = async ({ params }: LoaderFunctionArgs) => {
     orderValue:'',
     userSeq: null
   });
-
+  console.log(response);
   // 조회에 실패했을때
   if (!response.success) {
     // 1. 기존 AlertModal에 띄울 메시지와 타입을 store.dispatch로 전달
-    store.dispatch(
-      onOpenAlert({
-        message: '존재하지 않는 가계부입니다',
-        type: 'error',
-      })
-    );
+    if(response.message === '') {
+      store.dispatch(
+        onOpenAlert({
+          message: '존재하지 않는 가계부입니다',
+          type: 'error',
+        })
+      );
+    } else {
+      store.dispatch(
+        onOpenAlert({
+          message: response.message,
+          type: 'error',
+        })
+      );
+    }
     return redirect(LEDGERS_PATHS.LEDGER_LIST);
   }
 

@@ -1,5 +1,7 @@
 package com.cshbk.cshmint.ledger;
 
+import com.cshbk.cshmint.common.annotation.CheckLedgerAuth;
+import com.cshbk.cshmint.common.enums.LedgerRole;
 import com.cshbk.cshmint.common.vo.out.ResultOutVo;
 import com.cshbk.cshmint.ledger.service.LedgerService;
 import com.cshbk.cshmint.ledger.vo.in.LedgerListInVo;
@@ -52,8 +54,9 @@ public class LedgerController {
    * @param inVo 가계부 SEQ
    * @return ResultOutVo
    */
+  @CheckLedgerAuth(role = LedgerRole.READ)
   @PostMapping("/detail")
-  @Operation(summary = "가계부목록조회", description = "로그인한 사용자의 가계부목록조회")
+  @Operation(summary = "가계부상세조회", description = "로그인한 사용자의 가계부목록조회")
   public ResultOutVo<?> getLedgerDetail(@RequestBody LedgerListInVo inVo) {
     return ResultOutVo.success(ledgerListService.getLedgerDetail(inVo));
   }
@@ -64,8 +67,9 @@ public class LedgerController {
    * @param ledgerRegInVo 가계부 등록정보
    * @return ResultOutVo
    */
+  @CheckLedgerAuth(role = LedgerRole.WRITE)
   @PostMapping("/insertLedger")
-  @Operation(summary = "가계부등록", description = "가계부를 등록  ")
+  @Operation(summary = "가계부등록", description = "가계부를 등록")
   public ResultOutVo<?> insertLedger(@RequestBody @Valid LedgerRegInVo ledgerRegInVo) {
     return ResultOutVo.success(ledgerListService.insertLedger(ledgerRegInVo));
   }
@@ -76,6 +80,7 @@ public class LedgerController {
    * @param ledgerRegInVo 가계부 수정정보
    * @return ResultOutVo
    */
+  @CheckLedgerAuth(role = LedgerRole.WRITE)
   @PutMapping("/updateLedger")
   @Operation(summary = "가계부수정", description = "가계부를 수정")
   public ResultOutVo<?> updateLedger(@RequestBody @Valid LedgerRegInVo ledgerRegInVo) {
@@ -88,6 +93,7 @@ public class LedgerController {
    * @param ledgerRegInVo 가계부 삭제정보
    * @return ResultOutVo
    */
+  @CheckLedgerAuth(role = LedgerRole.WRITE)
   @PostMapping("/deleteLedger")
   @Operation(summary = "가계부삭제", description = "가계부를 삭제")
   public ResultOutVo<?> deleteLedger(@RequestBody @Valid LedgerRegInVo ledgerRegInVo) {
@@ -105,8 +111,5 @@ public class LedgerController {
   public ResultOutVo<?> updateLedgerAgree(@RequestBody UserLedgerInVo userLedgerInVo) {
     return ResultOutVo.success(ledgerListService.updateLedgerAgree(userLedgerInVo));
   }
-
-
-
 
 }

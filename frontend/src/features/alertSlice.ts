@@ -6,7 +6,7 @@ export type AlertOption = {
   type?: AlertType;
   message: string;
   confirmText?: string;
-  onConfirm: (() => void) | null;
+  onConfirm?: (() => void) | null;
 };
 
 export type AlertState ={

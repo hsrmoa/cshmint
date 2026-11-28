@@ -6,6 +6,7 @@ import com.cshbk.cshmint.common.vo.out.ResultOutVo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -52,6 +53,16 @@ public class GlobalExceptionHandler {
     String message = messageUtil.getMessage(e.getCode(), e.getArgs());
 
     return ResultOutVo.fail(e.getStatus(), message);
+  }
+
+  /**
+   *  AccessDeniedException >  비즈니스 공통 Exception 발생시
+   * @param e
+   * @return
+   */
+  @ExceptionHandler(AccessDeniedException.class)
+  public ResultOutVo<?> handleAccessDenied(AccessDeniedException e) {
+    return ResultOutVo.fail(HttpStatus.FORBIDDEN.value(), e.getMessage());
   }
 
   /**

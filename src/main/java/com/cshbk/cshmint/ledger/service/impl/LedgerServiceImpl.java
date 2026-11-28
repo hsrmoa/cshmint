@@ -1,6 +1,7 @@
 package com.cshbk.cshmint.ledger.service.impl;
 
 import com.cshbk.cshmint.common.enums.ErrorCode;
+import com.cshbk.cshmint.common.enums.LedgerRole;
 import com.cshbk.cshmint.common.exception.CshMintBizException;
 import com.cshbk.cshmint.common.utils.SessionUtils;
 import com.cshbk.cshmint.ledger.mapper.LedgerMapper;
@@ -11,6 +12,7 @@ import com.cshbk.cshmint.ledger.vo.in.LedgerRegInVo;
 import com.cshbk.cshmint.ledger.vo.in.UserLedgerInVo;
 import com.cshbk.cshmint.ledger.vo.out.*;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,11 +32,10 @@ import java.util.List;
 @Service
 public class LedgerServiceImpl implements LedgerService {
 
-  private final LedgerMapper ledgerListMapper;
   private final LedgerMapper ledgerMapper;
 
-  public LedgerServiceImpl(LedgerMapper ledgerListMapper, LedgerMapper ledgerMapper) {
-    this.ledgerListMapper = ledgerListMapper;
+  public LedgerServiceImpl( LedgerMapper ledgerMapper) {
+//    this.ledgerListMapper = ledgerListMapper;
     this.ledgerMapper = ledgerMapper;
   }
 
@@ -47,7 +48,7 @@ public class LedgerServiceImpl implements LedgerService {
   public List<LedgerListRsltOutVo> getLedgerList(LedgerListInVo ledgerListInVo) {
     List<LedgerListRsltOutVo> ledgerListRsltList = new ArrayList<>();
     // 가계부 목록
-    List<LedgerListOutVo> ledgerList = ledgerListMapper.selectLedgerList(ledgerListInVo);
+    List<LedgerListOutVo> ledgerList = ledgerMapper.selectLedgerList(ledgerListInVo);
 
     for (LedgerListOutVo ledgerListOutVo : ledgerList) {
 
@@ -56,7 +57,7 @@ public class LedgerServiceImpl implements LedgerService {
       UserLedgerInVo userLedgerInVo = UserLedgerInVo.builder()
               .ledgerSeq(ledgerListOutVo.getLedgerSeq())
               .build();
-      userLedgerList = ledgerListMapper.selectInviteUserList(userLedgerInVo);
+      userLedgerList = ledgerMapper.selectInviteUserList(userLedgerInVo);
       ledgerListRsltList.add(LedgerListRsltOutVo.builder()
               .ledgerInVo(ledgerListOutVo)
               .userLedgerInVoList(userLedgerList)
@@ -100,7 +101,7 @@ public class LedgerServiceImpl implements LedgerService {
     ledgerInVo.setCreateUserSeq(Integer.parseInt(SessionUtils.getUserSeq().toString()));
 
     // 1. 가계부 등록
-    Long ledgerSeq = ledgerListMapper.insertLedger(ledgerInVo);
+    Long ledgerSeq = ledgerMapper.insertLedger(ledgerInVo);
     if (ledgerSeq < 1) {
       throw new CshMintBizException(ErrorCode.CMM_ERROR_001, "가계부");
     }
@@ -139,7 +140,7 @@ public class LedgerServiceImpl implements LedgerService {
       userLedgerInVo.setUseYn("Y");
       // userSeq가 null일 때는 초대하는 사용자
       if (userLedgerInVo.getUserSeq() == null) {
-        Long userSeq = ledgerListMapper.selectUserSeq(userLedgerInVo);
+        Long userSeq = ledgerMapper.selectUserSeq(userLedgerInVo);
         if (userSeq == null) {
           throw new CshMintBizException(ErrorCode.LEDGER_ERROR_001, userLedgerInVo.getEmail());
         }
@@ -152,7 +153,7 @@ public class LedgerServiceImpl implements LedgerService {
       userLedgerInVo.setUpdateUserSeq(createUserSeq);
 
       // 가계부 사용자  신규 등록
-      int userRegCnt = ledgerListMapper.insertUserLedger(userLedgerInVo);
+      int userRegCnt = ledgerMapper.insertUserLedger(userLedgerInVo);
       if (userRegCnt <= 0) {
         throw new CshMintBizException(ErrorCode.CMM_ERROR_001, "가계부 사용자");
       }
@@ -173,7 +174,7 @@ public class LedgerServiceImpl implements LedgerService {
     ledgerInVo.setCreateUserSeq(Integer.parseInt(SessionUtils.getUserSeq().toString()));
 
     // 1. 가계부 수정
-    int updateCnt = ledgerListMapper.updateLedger(ledgerInVo);
+    int updateCnt = ledgerMapper.updateLedger(ledgerInVo);
     if (updateCnt < 1) {
       throw new CshMintBizException(ErrorCode.CMM_ERROR_001, "가계부");
     }
@@ -249,6 +250,45 @@ public class LedgerServiceImpl implements LedgerService {
       throw new CshMintBizException(ErrorCode.CMM_ERROR_001, "초대 수락/거절");
     }
     return result;
+  }
+
+  /**
+   * 가계부 권한 체크  조회
+   * @param ledgerSeq
+   * @param requiredRole
+   * @return
+   */
+  @Override
+  @Transactional(readOnly = true)
+  public void checkLedgerExists(Long ledgerSeq, LedgerRole requiredRole){
+
+    UserLedgerInVo userLedgerInVo = UserLedgerInVo.builder()
+            .ledgerSeq(ledgerSeq)
+            .build();
+    List<UserLedgerOutVo> userLedgerList = ledgerMapper.selectInviteUserList(userLedgerInVo);
+
+    Long userSeq = SessionUtils.getUserSeq();
+    UserLedgerOutVo authUserLedgerOutVo = userLedgerList.stream()
+            .filter((item) -> item.getUserSeq().equals(userSeq))
+            .toList().get(0);
+
+    if (authUserLedgerOutVo == null) {
+      throw new AccessDeniedException("해당 가계부의 멤버가 아닙니다.");
+    }
+    // 만료일자
+    LocalDate expiredDate = LocalDate.parse(authUserLedgerOutVo.getAuthExitDate(), DateTimeFormatter.ofPattern("yyyyMMdd"));
+
+    if (expiredDate.isBefore(LocalDate.now())) {
+      throw new AccessDeniedException("가계부 권한이 만료되었습니다.");
+    }
+
+    // 읽기는 멤버일때 허용
+    if (!"Y".equals(authUserLedgerOutVo.getMasterYn())
+            && requiredRole == LedgerRole.WRITE
+            && !"WRITE".equals(authUserLedgerOutVo.getLedgerAuth())) {
+      throw new AccessDeniedException("가계부 수정 권한이 없습니다.");
+    }
+
   }
 
 }

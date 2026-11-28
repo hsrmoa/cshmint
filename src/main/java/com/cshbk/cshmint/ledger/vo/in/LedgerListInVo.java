@@ -1,9 +1,11 @@
 package com.cshbk.cshmint.ledger.vo.in;
 
 import com.cshbk.cshmint.common.vo.in.CommonInVo;
+import com.cshbk.cshmint.common.vo.in.LedgerRequest;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
@@ -15,7 +17,8 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class LedgerListInVo extends CommonInVo {
+@NoArgsConstructor
+public class LedgerListInVo extends CommonInVo implements LedgerRequest {
 
   @NotNull(message = "사용자 SEQ를 입력해주세요")
   @Schema(description = "사용자 SEQ", required = true)
