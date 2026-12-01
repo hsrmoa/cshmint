@@ -74,7 +74,6 @@ public class LedgerServiceImpl implements LedgerService {
    */
   public LedgerDetailOutVo getLedgerDetail(LedgerListInVo inVo){
     LedgerOutVo ledgerVo = ledgerMapper.selectLedgerDetail(inVo);
-
     UserLedgerInVo userLedgerInVo = UserLedgerInVo.builder()
             .ledgerSeq(inVo.getLedgerSeq())
             .build();

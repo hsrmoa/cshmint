@@ -14,6 +14,10 @@ import {useState} from "react";
 import type {LedgerList} from "@/types/ledger.type.ts";
 import {useSelector} from "react-redux";
 import type {RootState} from "@/app/store.ts";
+import {useCmmnCodes} from "@/hooks/code/useCmmnCodes.ts";
+import type {CmmnCodes} from "@/common/codes/cmmCode.type.ts";
+import type {SelectBoxOptionProps} from "@/components/common/selectBox/selectBox.type.ts";
+import PermissionGuard from "@/components/common/PermissionGuard";
 
 /**
  * 가계부 작성 > 작성 메인 페이지
@@ -22,6 +26,19 @@ import type {RootState} from "@/app/store.ts";
 export default function EntityWrite() {
   /*** 변수 및 상태 관리 ***/
   const location = useLocation();
+
+  // 공통코드 정보
+  const {  getCodes } = useCmmnCodes();
+  //수입지출 코드목록
+  const inOutCodeList:CmmnCodes[] = getCodes("CD003");
+  // 검색 Option정보
+  const inOutSelOptions: SelectBoxOptionProps[] = [
+    { value: "" , label: "수입 / 지출"},
+    ...inOutCodeList.map((item) => ({
+      value: item.detailCode, label: item.detailCodeNm
+    }))
+  ];
+
 
   // 1. location.state 에러 방지 (옵셔널 체이닝 적용)
   const ledgerSelInfo = location.state?.ledgerSelInfo;
@@ -38,7 +55,7 @@ export default function EntityWrite() {
     <FormCard>
       {/* 수입/지출 */}
       <SelectBox
-        options={[{label:"수입/지출", value:""}]}
+        options={inOutSelOptions}
         value=""
         placeholder="수입/지출"
       />
@@ -64,9 +81,11 @@ export default function EntityWrite() {
       </ButtonWrap>
     </FormCard>
     <ButtonWrap isVertical={true} className="mt30">
-      <Button variant="primary">항목설정</Button>
-      <Button variant="primary">계정설정</Button>
-      <Button variant="primary">반복지출설정</Button>
+      <PermissionGuard require="WRITE">
+        <Button variant="primary">항목설정</Button>
+        <Button variant="primary">계정설정</Button>
+        <Button variant="primary">반복지출설정</Button>
+      </PermissionGuard>
       <Button variant="primary">내정보설정</Button>
     </ButtonWrap>
     </>

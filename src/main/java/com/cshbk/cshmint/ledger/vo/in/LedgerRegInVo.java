@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import com.cshbk.cshmint.common.vo.in.LedgerRequest;
 
 import java.util.List;
 
@@ -17,11 +18,16 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-public class LedgerRegInVo {
+public class LedgerRegInVo implements LedgerRequest {
 
    @Schema(description = "가계부정보")
    private LedgerInVo ledgerInVo;
 
    @Schema(description = "사용자 가계부 목록")
    private List<UserLedgerInVo> userLedgerInVoList;
+
+   @Override
+   public Long getLedgerSeq() {
+      return ledgerInVo.getLedgerSeq();
+   }
 }

@@ -20,7 +20,6 @@ export const entityLoader = async ({ params }: LoaderFunctionArgs) => {
     orderValue:'',
     userSeq: null
   });
-  console.log(response);
   // 조회에 실패했을때
   if (!response.success) {
     // 1. 기존 AlertModal에 띄울 메시지와 타입을 store.dispatch로 전달

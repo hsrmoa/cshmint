@@ -23,12 +23,14 @@ import {useAppNavigate} from "@/hooks/navigate/useAppNavigate.ts";
 import {useLocation} from "react-router-dom";
 import {useConfirm} from "@/components/modals/confirm/ConfirmProvider.tsx";
 import ButtonWrap from "@/components/common/buttonWrap";
+import type {RootState} from "@/app/store.ts";
+import {useSelector} from "react-redux";
 
 // 기본 정보
 const defaultUserLedger: UserLedger = {
   userSeq: null,
   ledgerSeq: null,
-  ledgerAuth: 'R',
+  ledgerAuth: 'READ',
   authExitDate: '',
   useYn: 'Y',
   masterYn: 'N',
@@ -75,6 +77,7 @@ export function LedgerCreate() {
   const emailRefs = useRef<(HTMLInputElement | null)[]>([]);
   const { onOpenAlert } = useAlert();
   const { goLedgerList } = useAppNavigate();
+  const userInfo = useSelector((state: RootState) => state.auth?.userInfo);
 
   /** USE EFFECT ****/
   useEffect(() => {
@@ -95,7 +98,7 @@ export function LedgerCreate() {
       setLedgerInfo(response?.data.ledger);
       let userLedgerList = [];
       if (response?.data?.userLedgerList.length > 0) {
-        userLedgerList = response?.data?.userLedgerList;
+        userLedgerList = response?.data?.userLedgerList.filter((item:any) => item.userSeq !== userInfo?.userSeq);
       }
       userLedgerList.push(defaultUserLedger);
       setUserLedgerList(userLedgerList);
@@ -294,7 +297,7 @@ export function LedgerCreate() {
                 key={`ledgerAuth-${idx}`}
                 value={item.ledgerAuth}
                 selectId={`ledgerAuth-${idx}`}
-                options={[{value: 'R', label: '읽기'}, {value: 'U', label: '쓰기'}]}
+                options={[{value: 'READ', label: '읽기'}, {value: 'WRITE', label: '쓰기'}]}
                 onChange={(value: string) => {
                   onUserLedgerListChg(({
                     index: idx,
@@ -303,7 +306,7 @@ export function LedgerCreate() {
                   }))
                 }}
               />
-              <FormSlot visible={item.ledgerAuth !== 'W'} size="md">
+              <FormSlot visible={item.ledgerAuth !== 'WRITE'} size="md">
                 <Checkbox checked={item.showOnedayYn} id={`showOnedayYn-${idx}`} onChange={(checked: boolean) => {
                   onUserLedgerListChg({
                     index: idx,

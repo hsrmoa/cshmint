@@ -5,7 +5,7 @@ import {compareDateWithToday} from "@/utils/cmmnUtil.ts";
 
 
 /** 가계부 권한 타입  **/
-export type LedgerRole = "R" | "W" ;
+export type LedgerRole = "READ" | "WRITE" ;
 
 /** 가계부 상태 **/
 interface LedgerState {
@@ -43,7 +43,7 @@ export const ledgerSlice = createSlice({
 
         state.ledger = ledger;
         state.ledgerUser = userLedger?? null;
-        state.ledgerRole = userLedger?.ledgerAuth as 'R' | "W";
+        state.ledgerRole = userLedger?.ledgerAuth as 'READ' | "WRITE";
         state.ledgerMasterYn = userLedger?.masterYn as string;
       },
     /**
@@ -96,8 +96,9 @@ export const selectIsLedgerWrite = createSelector(
   (ledgerRole, ledgerMasterYn):boolean => {
      // 가계부 마스터 일때
     if(ledgerMasterYn === "Y") return true;
+
     // 가계부 사용자의 권한이 쓰기권한이 일때
-    return ledgerRole != null && ledgerRole === "W";
+    return ledgerRole != null && ledgerRole === "WRITE";
   }
 )
 // 가계부 읽기권한 여부
@@ -105,7 +106,7 @@ export const selectIsLedgerRead = createSelector(
   [selectLedgerRole, selectLedgerMasterYn, selectLedgerUser],
   (ledgerRole, ledgerMasterYn, ledgerUser):boolean => {
     // 마스터 여부
-    if(ledgerMasterYn === "N" && ledgerRole === "R") {
+    if(ledgerMasterYn === "N" && ledgerRole === "READ") {
       // 만료일자 체크
       if(compareDateWithToday(ledgerUser?.authExitDate as string) === -1) {
         return false;

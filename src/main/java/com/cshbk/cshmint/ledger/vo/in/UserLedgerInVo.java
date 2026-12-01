@@ -1,6 +1,7 @@
 package com.cshbk.cshmint.ledger.vo.in;
 
 import com.cshbk.cshmint.common.vo.in.CommonInVo;
+import com.cshbk.cshmint.common.vo.in.LedgerRequest;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Getter;
@@ -16,7 +17,7 @@ import lombok.Setter;
 @Builder
 @Getter
 @Setter
-public class UserLedgerInVo extends CommonInVo {
+public class UserLedgerInVo extends CommonInVo implements LedgerRequest {
 
   @Schema(description = "사용자SEQ")
   private Long userSeq;
